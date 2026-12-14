@@ -413,3 +413,13 @@ scripts/ssh-seat -t test 'cd /var/www/seat && \
 - **`eft-export.blade.php` 文件还在但无人 include**（1.4.0 起）：留以防 zKill 等外部 export link 复活；下版可以彻底删
 - **`fitting::fitting.plan_attached_manage_hint` 等翻译键不再被用**：保留无害，下次清理
 - **`auto_raised_to_minimum` 标记输出到前端但没用**（1.7.1 起）：UI 可以加小提示告诉用户「该项已自动抬到入门级」，目前未做
+
+## 跟随宿主 CCP SDE 更新中文词典
+
+`python3 scripts/extract-sde-translations.py <官方JSONL压缩包> <输出目录>/zh-CN.json` 直接逐行读取 `_sde.jsonl` 及 `types`、`groups`、`categories`、`marketGroups` 四个 JSONL 文件。也支持含这五个文件的解压目录和旧的 `fsd/*.yaml` 结构。当前 JSONL 一律取 `name.zh`；缺少译名时保留英文回退。不要把描述、英文名或机器翻译写入中文列。
+
+1. 确认提取日志中的 build 与宿主安装的 CCP 版本一致，检查四类数量、名称差异和人工译名，备份 `crypta_tech_seat_translations`。
+2. 将生成文件放在 Web 用户可读的非公开位置，经授权后在 SeAT 根目录运行 `php artisan cryptatech:fittings:import-translations --file=<输出目录>/zh-CN.json`。语言取自文件名；不要用带版本号的文件名。使用旧版随包词典的宿主必须明确指定新文件，避免重新写回旧译名。
+3. 命令按来源、ID、语言更新或新增名称，不自动删除旧分组，不修改英文 SDE 或 EFT。更新后按 `invTypes.published=1` 检查中文覆盖；官方无译名的物品允许回退。
+
+本次词典来自 CCP 3820848（2026-12-11），含物品 53,581、分组 1,629、分类 48、市场分组 2,126。该日期和数量描述随包文件，不代表每个宿主的实际安装状态。
